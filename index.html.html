@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pawpedia — Bảng kiểm kê Mystery Box & Time Machine</title>
+<style>
+  :root {
+    --bg: #f7f5fb;
+    --surface: #ffffff;
+    --primary: #66558e;
+    --primary-dark: #4f4073;
+    --primary-soft: #efeaf8;
+    --border: #e2dce9;
+    --text: #272235;
+    --text-muted: #6c647d;
+    --highlight-bg: #fff2cc;
+    --highlight-border: #e6c665;
+    --highlight-text: #7a5700;
+    --success: #2a8a5b;
+    --success-soft: #e6f6ee;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(45, 34, 71, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 18px 56px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    color: var(--primary-dark);
+    letter-spacing: -0.01em;
+  }
+  .title-wrap p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+  .btn-danger:hover { background: #fdecec; border-color: #e06c6c; color: #b42323; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .kpi-sub {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .progress-bar {
+    height: 7px;
+    background: #ece7f4;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #66558e, #2a8a5b);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* Peak banner */
+  .peak-banner {
+    background: var(--highlight-bg);
+    border: 1px solid var(--highlight-border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    font-size: 0.88rem;
+  }
+  .peak-banner strong { color: var(--highlight-text); }
+  .peak-pill {
+    background: #fff;
+    border: 1px solid var(--highlight-border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  /* Tabs & Controls */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .tab {
+    border: 1px solid var(--border);
+    background: #faf9fc;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { border-color: var(--primary); color: var(--primary-dark); }
+  .tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .tab .badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    background: rgba(0, 0, 0, 0.08);
+  }
+  .tab.active .badge { background: rgba(255, 255, 255, 0.22); }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .search-box {
+    flex: 1 1 260px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(102, 85, 142, 0.14); }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    display: none;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .view-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .view-toggle button {
+    border: none;
+    background: #fff;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .view-toggle button.active {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+
+  .result-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  /* Table View */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 820px;
+  }
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-align: left;
+    padding: 11px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-size: 0.9rem;
+  }
+  tbody tr:nth-child(even) { background: #faf8fd; }
+  tbody tr.is-optimal { background: var(--highlight-bg) !important; }
+  tbody tr.is-checked td.col-name {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  tbody tr:hover { filter: brightness(0.975); }
+
+  .col-check { width: 54px; text-align: center; }
+  .col-stt { width: 56px; text-align: center; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .col-img { width: 78px; text-align: center; }
+  .item-thumb {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid #e9e3f0;
+    border-radius: 10px;
+    padding: 4px;
+    cursor: zoom-in;
+    display: inline-block;
+    vertical-align: middle;
+    transition: transform 0.15s ease;
+  }
+  .item-thumb:hover { transform: scale(1.12); border-color: var(--primary); }
+
+  .item-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .item-cat-sub {
+    display: inline-block;
+    font-size: 0.74rem;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-top: 3px;
+  }
+  .tag-prize {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #efeaf8;
+    color: var(--primary-dark);
+  }
+  .tag-price {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #fdebd0;
+    color: #9c5700;
+  }
+  .tm-unlimited {
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-style: italic;
+  }
+  .opt-badge {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid var(--highlight-border);
+    color: var(--highlight-text);
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  input[type="checkbox"].chk {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--success);
+    cursor: pointer;
+  }
+
+  /* Grid View */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 14px;
+  }
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .item-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .item-card.is-optimal {
+    background: var(--highlight-bg);
+    border-color: var(--highlight-border);
+  }
+  .item-card.is-checked {
+    opacity: 0.72;
+  }
+  .item-card.is-checked .card-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-stt {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .card-img-wrap {
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid rgba(102, 85, 142, 0.12);
+    padding: 8px;
+    cursor: zoom-in;
+  }
+  .card-img-wrap img {
+    max-width: 100%;
+    max-height: 96px;
+    object-fit: contain;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 0.94rem;
+    text-align: center;
+  }
+  .card-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .card-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(102, 85, 142, 0.18);
+  }
+
+  /* Modal Preview */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 18, 38, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 999;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #f1edf7;
+    color: var(--primary-dark);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .modal-img {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    margin: 8px auto 12px;
+    display: block;
+  }
+  .modal-box h2 { margin: 0 0 6px; font-size: 1.25rem; color: var(--primary-dark); }
+  .modal-info {
+    background: #faf8fd;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    text-align: left;
+  }
+  .modal-info div { margin: 4px 0; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #272235;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 1000;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>Pawpedia — Kiểm kê Mystery Box & Time Machine</h1>
+      <p>Hiển thị trực tiếp hình ảnh vector gốc (SVG) · Tự động lưu tiến độ kiểm kê trên trình duyệt</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btn-export-json" title="Lưu file dự phòng tiến độ tick">💾 Sao lưu tiến độ</button>
+      <button class="btn" id="btn-import-json" title="Khôi phục tiến độ từ file sao lưu">📂 Khôi phục</button>
+      <input type="file" id="import-file" accept=".json" class="hidden" />
+      <button class="btn" id="btn-export-csv" title="Xuất danh sách kèm trạng thái kiểm kê ra CSV">📊 Xuất CSV</button>
+      <button class="btn btn-danger" id="btn-reset" title="Bỏ chọn toàn bộ ô kiểm kê">↺ Đặt lại</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Tổng tiến độ (274 vật phẩm)</div>
+      <div class="kpi-value"><span id="kpi-total-done">0</span><span class="kpi-sub">/ 274 (<span id="kpi-total-pct">0%</span>)</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="kpi-total-bar"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Expensive Mystery Box</div>
+      <div class="kpi-value"><span id="kpi-exp-done">0</span><span class="kpi-sub">/ 182 (<span id="kpi-exp-pct">0%</span>)</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="kpi-exp-bar"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Mystery Box</div>
+      <div class="kpi-value"><span id="kpi-mys-done">0</span><span class="kpi-sub">/ 90 (<span id="kpi-mys-pct">0%</span>)</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="kpi-mys-bar"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ngoại lệ (Hiện giá tiền)</div>
+      <div class="kpi-value"><span id="kpi-exc-done">0</span><span class="kpi-sub">/ 2 (<span id="kpi-exc-pct">0%</span>)</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="kpi-exc-bar"></div></div>
+    </div>
+  </section>
+
+  <section class="peak-banner">
+    <div><strong>⭐ Mốc Time Machine mở nhiều vật phẩm nhất (đã tô màu vàng):</strong></div>
+    <span class="peak-pill"><strong>Expensive Mystery Box:</strong> 03 Oct 2011 – 16 Oct 2011 (45 món)</span>
+    <span class="peak-pill"><strong>Mystery Box:</strong> 11 Jul 2011 – 17 Jul 2011 (23 món)</span>
+    <span class="peak-pill"><strong>Gộp cả 2 hộp:</strong> 11 Jul 2011 – 17 Jul 2011 (65 món = 42 + 23)</span>
+  </section>
+
+  <section class="toolbar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="expensive">Expensive Mystery Box <span class="badge">182</span></button>
+      <button class="tab" data-tab="mystery">Mystery Box <span class="badge">90</span></button>
+      <button class="tab" data-tab="exception">Ngoại lệ (Hiện giá tiền) <span class="badge">2</span></button>
+      <button class="tab" data-tab="all">Tất cả <span class="badge">274</span></button>
+    </div>
+
+    <div class="controls-row">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Tìm theo tên vật phẩm hoặc ngày Time Machine (vd: Oct 2011, Plushie)..." />
+        <button class="search-clear" id="search-clear" title="Xóa tìm kiếm">✕</button>
+      </div>
+
+      <div class="filter-group">
+        <select id="filter-status" title="Lọc theo trạng thái kiểm kê">
+          <option value="all">Trạng thái: Tất cả</option>
+          <option value="unchecked">Chưa kiểm kê</option>
+          <option value="checked">Đã kiểm kê</option>
+        </select>
+
+        <select id="filter-tm" title="Lọc theo Time Machine">
+          <option value="all">Time Machine: Tất cả</option>
+          <option value="optimal">⭐ Chỉ nhóm mở nhiều nhất (màu vàng)</option>
+          <option value="dated">Có khoảng ngày Time Machine</option>
+          <option value="unlimited">Không giới hạn ngày</option>
+        </select>
+
+        <select id="sort-by" title="Sắp xếp">
+          <option value="default">Sắp xếp: STT gốc (A–Z)</option>
+          <option value="optimal-first">Ưu tiên nhóm mở nhiều nhất lên đầu</option>
+          <option value="date-asc">Ngày bắt đầu sớm → muộn</option>
+          <option value="unchecked-first">Chưa kiểm kê lên đầu</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="Chế độ xem">
+          <button id="view-table" class="active">📋 Bảng</button>
+          <button id="view-grid">🖼️ Lưới thẻ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="result-meta">
+    <span id="result-count">Đang hiển thị 0 vật phẩm</span>
+    <span>Nhấp vào ảnh để phóng to và xem chi tiết</span>
+  </div>
+
+  <div id="table-container" class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-check">Đã có</th>
+          <th class="col-stt">STT</th>
+          <th class="col-img">Hình ảnh</th>
+          <th>Tên vật phẩm</th>
+          <th>Khoảng ngày Time Machine</th>
+          <th>Nhãn thẻ</th>
+          <th>Ngày mở tối ưu (Time Machine)</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <div id="grid-container" class="card-grid hidden"></div>
+  <div id="empty-state" class="empty-state hidden">Không tìm thấy vật phẩm nào khớp với bộ lọc hiện tại.</div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal" id="preview-modal">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close">✕</button>
+    <img id="modal-img" class="modal-img" src="" alt="" />
+    <h2 id="modal-name"></h2>
+    <div id="modal-badge"></div>
+    <div class="modal-info">
+      <div><strong>Danh sách:</strong> <span id="modal-cat"></span></div>
+      <div><strong>Time Machine:</strong> <span id="modal-tm"></span></div>
+      <div id="modal-opt-row"><strong>Ngày mở tối ưu:</strong> <span id="modal-opt"></span></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="modal-toggle-check"></button>
+      <a class="btn" id="modal-pawpedia-link" href="#" target="_blank" rel="noopener">Mở trên Pawpedia ↗</a>
+      <a class="btn" id="modal-svg-link" href="#" target="_blank" rel="noopener">Mở file ảnh gốc ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS = [{"id": "expensive_1", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 1, "name": "Aboriginal Teddy", "tm": "25 Jan 2010 to 1 Aug 2010", "hasTm": true, "startIso": "2010-01-25", "endIso": "2010-08-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/AboriginalTeddy.svg", "optimalDate": ""}, {"id": "expensive_2", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 2, "name": "Alien Fanatic Pink Chair", "tm": "11 Apr 2011 to 3 Jul 2011", "hasTm": true, "startIso": "2011-04-11", "endIso": "2011-07-03", "label": "Prize", "img": "https://game.pawsociety.app/svg/AlienFanaticPinkChair.svg", "optimalDate": ""}, {"id": "expensive_3", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 3, "name": "Aqua Jewelry", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/AquaJewelry.svg", "optimalDate": ""}, {"id": "expensive_4", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 4, "name": "Aqua Starfish", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/AquaStarfish.svg", "optimalDate": ""}, {"id": "expensive_5", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 5, "name": "Arabian Market Incense", "tm": "8 Nov 2010 to 12 Jun 2011", "hasTm": true, "startIso": "2010-11-08", "endIso": "2011-06-12", "label": "Prize", "img": "https://game.pawsociety.app/svg/ArabianMarketIncense.svg", "optimalDate": ""}, {"id": "expensive_6", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 6, "name": "Arabian Palace Coffee Table", "tm": "8 Nov 2010 to 3 Apr 2011", "hasTm": true, "startIso": "2010-11-08", "endIso": "2011-04-03", "label": "Prize", "img": "https://game.pawsociety.app/svg/ArabianPalaceCoffeeTable.svg", "optimalDate": ""}, {"id": "expensive_7", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 7, "name": "Autumn Girl Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/AutumnGirlPlushie.svg", "optimalDate": ""}, {"id": "expensive_8", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 8, "name": "Autumn Lavender", "tm": "1 Nov 2010 to 10 Apr 2011", "hasTm": true, "startIso": "2010-11-01", "endIso": "2011-04-10", "label": "Prize", "img": "https://game.pawsociety.app/svg/AutumnLavender.svg", "optimalDate": ""}, {"id": "expensive_9", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 9, "name": "Banana Phone", "tm": "6 Jun 2011 to 11 Dec 2011", "hasTm": true, "startIso": "2011-06-06", "endIso": "2011-12-11", "label": "Prize", "img": "https://game.pawsociety.app/svg/BananaPhone.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_10", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 10, "name": "Bat Ears Headband", "tm": "4 Oct 2010 to 24 Oct 2010", "hasTm": true, "startIso": "2010-10-04", "endIso": "2010-10-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/BatEarsHeadband.svg", "optimalDate": ""}, {"id": "expensive_11", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 11, "name": "Baton of Hearts", "tm": "7 Mar 2011 to 19 Jun 2011", "hasTm": true, "startIso": "2011-03-07", "endIso": "2011-06-19", "label": "Prize", "img": "https://game.pawsociety.app/svg/BatonofHearts.svg", "optimalDate": ""}, {"id": "expensive_12", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 12, "name": "Belle Plushie", "tm": "13 Jun 2011 to 18 Dec 2011", "hasTm": true, "startIso": "2011-06-13", "endIso": "2011-12-18", "label": "Prize", "img": "https://game.pawsociety.app/svg/BellePlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_13", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 13, "name": "Birch Fairy Stool", "tm": "26 Sept 2011 to 1 Apr 2012", "hasTm": true, "startIso": "2011-09-26", "endIso": "2012-04-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/BirchFairyStool.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_14", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 14, "name": "Birdie Blue Boo", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/BirdieBlueBoo.svg", "optimalDate": ""}, {"id": "expensive_15", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 15, "name": "Birdie Boo Owl", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/BirdieBooOwl.svg", "optimalDate": ""}, {"id": "expensive_16", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 16, "name": "Birthday Girl Plushie", "tm": "8 Aug 2011 to 12 Feb 2012", "hasTm": true, "startIso": "2011-08-08", "endIso": "2012-02-12", "label": "Prize", "img": "https://game.pawsociety.app/svg/BirthdayGirlPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_17", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 17, "name": "Black Lace Hairbow", "tm": "19 Sept 2011 to 25 Mar 2012", "hasTm": true, "startIso": "2011-09-19", "endIso": "2012-03-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/BlackLaceHairbow.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_18", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 18, "name": "Bohemian Princess Plushie", "tm": "22 Aug 2011 to 26 Feb 2012", "hasTm": true, "startIso": "2011-08-22", "endIso": "2012-02-26", "label": "Prize", "img": "https://game.pawsociety.app/svg/BohemianPrincessPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_19", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 19, "name": "Book of Heroes", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/BookofHeroes.svg", "optimalDate": ""}, {"id": "expensive_20", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 20, "name": "Broken Vase Crown", "tm": "15 Aug 2011 to 19 Feb 2012", "hasTm": true, "startIso": "2011-08-15", "endIso": "2012-02-19", "label": "Prize", "img": "https://game.pawsociety.app/svg/BrokenVaseCrown.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_21", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 21, "name": "Brown Oktoberfest Hat", "tm": "27 Sept 2010 to 30 Jan 2011", "hasTm": true, "startIso": "2010-09-27", "endIso": "2011-01-30", "label": "Prize", "img": "https://game.pawsociety.app/svg/BrownOktoberfestHat.svg", "optimalDate": ""}, {"id": "expensive_22", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 22, "name": "Bundled Up Scarf", "tm": "13 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-13", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/BundledUpScarf.svg", "optimalDate": ""}, {"id": "expensive_23", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 23, "name": "Butterfly Headband", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ButterflyHeadband.svg", "optimalDate": ""}, {"id": "expensive_24", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 24, "name": "Butterfly Lamp", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ButterflyLamp.svg", "optimalDate": ""}, {"id": "expensive_25", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 25, "name": "Camping Fire Torch", "tm": "14 Feb 2011 to 21 Aug 2011", "hasTm": true, "startIso": "2011-02-14", "endIso": "2011-08-21", "label": "Prize", "img": "https://game.pawsociety.app/svg/CampingFireTorch.svg", "optimalDate": ""}, {"id": "expensive_26", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 26, "name": "Camping Lunch Basket", "tm": "27 Jun 2011 to 1 Jan 2012", "hasTm": true, "startIso": "2011-06-27", "endIso": "2012-01-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/CampingLunchBasket.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_27", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 27, "name": "Captains Ink Set", "tm": "16 May 2011 to 20 Nov 2011", "hasTm": true, "startIso": "2011-05-16", "endIso": "2011-11-20", "label": "Prize", "img": "https://game.pawsociety.app/svg/CaptainsInkSet.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_28", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 28, "name": "Caramel CoCoa Bunny", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CaramelCoCoaBunny.svg", "optimalDate": ""}, {"id": "expensive_29", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 29, "name": "Carnival Ringmaster Baton", "tm": "28 Feb 2011 to 7 Aug 2011", "hasTm": true, "startIso": "2011-02-28", "endIso": "2011-08-07", "label": "Prize", "img": "https://game.pawsociety.app/svg/CarnivalRingmasterBaton.svg", "optimalDate": ""}, {"id": "expensive_30", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 30, "name": "Carnival Unicorn Statue", "tm": "28 Feb 2011 to 4 Sept 2011", "hasTm": true, "startIso": "2011-02-28", "endIso": "2011-09-04", "label": "Prize", "img": "https://game.pawsociety.app/svg/CarnivalUnicornStatue.svg", "optimalDate": ""}, {"id": "expensive_31", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 31, "name": "Charmed Mirror", "tm": "13 Jun 2011 to 18 Dec 2011", "hasTm": true, "startIso": "2011-06-13", "endIso": "2011-12-18", "label": "Prize", "img": "https://game.pawsociety.app/svg/CharmedMirror.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_32", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 32, "name": "Chinese Red Lantern", "tm": "31 Jan 2011 to 7 Aug 2011", "hasTm": true, "startIso": "2011-01-31", "endIso": "2011-08-07", "label": "Prize", "img": "https://game.pawsociety.app/svg/ChineseRedLantern.svg", "optimalDate": ""}, {"id": "expensive_33", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 33, "name": "Christmas Antlers", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ChristmasAntlers.svg", "optimalDate": ""}, {"id": "expensive_34", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 34, "name": "Christmas Snowman", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ChristmasSnowman.svg", "optimalDate": ""}, {"id": "expensive_35", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 35, "name": "Cinderella Mouse Plushie", "tm": "14 Mar 2011 to 31 Jul 2011", "hasTm": true, "startIso": "2011-03-14", "endIso": "2011-07-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/CinderellaMousePlushie.svg", "optimalDate": ""}, {"id": "expensive_36", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 36, "name": "Cupcake on Rococo Platter", "tm": "22 Aug 2011 to 26 Aug 2012", "hasTm": true, "startIso": "2011-08-22", "endIso": "2012-08-26", "label": "Prize", "img": "https://game.pawsociety.app/svg/CupcakeonRococoPlatter.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_37", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 37, "name": "Cupid Chocolates", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CupidChocolates.svg", "optimalDate": ""}, {"id": "expensive_38", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 38, "name": "Cupid Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CupidHat.svg", "optimalDate": ""}, {"id": "expensive_39", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 39, "name": "Cute Devil Plushie", "tm": "11 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-11", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/CuteDevilPlushie.svg", "optimalDate": ""}, {"id": "expensive_40", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 40, "name": "Cyber Punk Headphones", "tm": "29 Aug 2011 to 4 Mar 2012", "hasTm": true, "startIso": "2011-08-29", "endIso": "2012-03-04", "label": "Prize", "img": "https://game.pawsociety.app/svg/CyberPunkHeadphones.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_41", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 41, "name": "Dalmation Plushie", "tm": "6 Sept 2010 to 3 Jul 2011", "hasTm": true, "startIso": "2010-09-06", "endIso": "2011-07-03", "label": "Prize", "img": "https://game.pawsociety.app/svg/DalmationPlushie.svg", "optimalDate": ""}, {"id": "expensive_42", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 42, "name": "Dame's Sunnies", "tm": "25 Jan 2010 to 21 Nov 2010", "hasTm": true, "startIso": "2010-01-25", "endIso": "2010-11-21", "label": "Prize", "img": "https://game.pawsociety.app/svg/DamesSunnies.svg", "optimalDate": ""}, {"id": "expensive_43", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 43, "name": "Dark Sacred Locket", "tm": "18 Jul 2011 to 22 Jan 2012", "hasTm": true, "startIso": "2011-07-18", "endIso": "2012-01-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/DarkSacredLocket.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_44", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 44, "name": "Dorothy Plushie", "tm": "15 Aug 2011 to 19 Feb 2012", "hasTm": true, "startIso": "2011-08-15", "endIso": "2012-02-19", "label": "Prize", "img": "https://game.pawsociety.app/svg/DorothyPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_45", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 45, "name": "Easter Bunny Ears", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/EasterBunnyEars.svg", "optimalDate": ""}, {"id": "expensive_46", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 46, "name": "Elegant Chocolate Fountain", "tm": "19 Jul 2010 to 23 Jan 2011", "hasTm": true, "startIso": "2010-07-19", "endIso": "2011-01-23", "label": "Prize", "img": "https://game.pawsociety.app/svg/ElegantChocolateFountain.svg", "optimalDate": ""}, {"id": "expensive_47", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 47, "name": "Evil Carnival Girl Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/EvilCarnivalGirlPlushie.svg", "optimalDate": ""}, {"id": "expensive_48", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 48, "name": "Eyeball Glasses", "tm": "11 Oct 2010 to 24 Oct 2010", "hasTm": true, "startIso": "2010-10-11", "endIso": "2010-10-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/EyeballGlasses.svg", "optimalDate": ""}, {"id": "expensive_49", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 49, "name": "Farm Gnome Plushie", "tm": "21 Feb 2011 to 22 May 2011", "hasTm": true, "startIso": "2011-02-21", "endIso": "2011-05-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/FarmGnomePlushie.svg", "optimalDate": ""}, {"id": "expensive_50", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 50, "name": "Faux Feathered Fan", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FauxFeatheredFan.svg", "optimalDate": ""}, {"id": "expensive_51", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 51, "name": "Feast Flowers", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FeastFlowers.svg", "optimalDate": ""}, {"id": "expensive_52", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 52, "name": "Feast Fruit Basket", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FeastFruitBasket.svg", "optimalDate": ""}, {"id": "expensive_53", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 53, "name": "Fish Bag Hat", "tm": "13 Sept 2010 to 23 Jan 2011", "hasTm": true, "startIso": "2010-09-13", "endIso": "2011-01-23", "label": "Prize", "img": "https://game.pawsociety.app/svg/FishBagHat.svg", "optimalDate": ""}, {"id": "expensive_54", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 54, "name": "Floating Island Decor", "tm": "15 Nov 2010 to 22 May 2011", "hasTm": true, "startIso": "2010-11-15", "endIso": "2011-05-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/FloatingIslandDecor.svg", "optimalDate": ""}, {"id": "expensive_55", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 55, "name": "Fluffy Guitar", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FluffyGuitar.svg", "optimalDate": ""}, {"id": "expensive_56", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 56, "name": "Food Proof Umbrella", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FoodProofUmbrella.svg", "optimalDate": ""}, {"id": "expensive_57", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 57, "name": "Gnome Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/GnomePlushie.svg", "optimalDate": ""}, {"id": "expensive_58", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 58, "name": "Golden Age EJet Box", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/GoldenAgeEJetBox.svg", "optimalDate": ""}, {"id": "expensive_59", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 59, "name": "Golden New Year 2011 Tiara", "tm": "27 Dec 2010 to 17 Apr 2011", "hasTm": true, "startIso": "2010-12-27", "endIso": "2011-04-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/GoldenNewYear2011Tiara.svg", "optimalDate": ""}, {"id": "expensive_60", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 60, "name": "Golden Pine Wreath", "tm": "6 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-06", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/GoldenPineWreath.svg", "optimalDate": ""}, {"id": "expensive_61", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 61, "name": "Gothic Princess Plushie", "tm": "19 Sept 2011 to 25 Mar 2012", "hasTm": true, "startIso": "2011-09-19", "endIso": "2012-03-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/GothicPrincessPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_62", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 62, "name": "Gothic Theater Candlestick", "tm": "10 Jan 2011 to 17 Jul 2011", "hasTm": true, "startIso": "2011-01-10", "endIso": "2011-07-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/GothicTheaterCandlestick.svg", "optimalDate": ""}, {"id": "expensive_63", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 63, "name": "Green Petmas 2010 Stocking", "tm": "20 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-20", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/GreenPetmas2010Stocking.svg", "optimalDate": ""}, {"id": "expensive_64", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 64, "name": "Green Splash Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/GreenSplashDecor.svg", "optimalDate": ""}, {"id": "expensive_65", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 65, "name": "Grey Owl Plushie", "tm": "19 Jul 2010 to 23 Jan 2011", "hasTm": true, "startIso": "2010-07-19", "endIso": "2011-01-23", "label": "Prize", "img": "https://game.pawsociety.app/svg/GreyOwlPlushie.svg", "optimalDate": ""}, {"id": "expensive_66", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 66, "name": "Grinch Headgear", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/GrinchHeadgear.svg", "optimalDate": ""}, {"id": "expensive_67", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 67, "name": "Halloween Graveyard Painting", "tm": "22 Nov 2010 to 29 May 2011", "hasTm": true, "startIso": "2010-11-22", "endIso": "2011-05-29", "label": "Prize", "img": "https://game.pawsociety.app/svg/HalloweenGraveyardPainting.svg", "optimalDate": ""}, {"id": "expensive_68", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 68, "name": "Halloween Witch Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HalloweenWitchHat.svg", "optimalDate": ""}, {"id": "expensive_69", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 69, "name": "Hanging Flag", "tm": "12 Sept 2011 to 18 Mar 2012", "hasTm": true, "startIso": "2011-09-12", "endIso": "2012-03-18", "label": "Prize", "img": "https://game.pawsociety.app/svg/HangingFlag.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_70", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 70, "name": "Hanging Golden Star Decor", "tm": "20 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-20", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/HangingGoldenStarDecor.svg", "optimalDate": ""}, {"id": "expensive_71", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 71, "name": "Hanging Stage Light", "tm": "2 May 2011 to 6 Nov 2011", "hasTm": true, "startIso": "2011-05-02", "endIso": "2011-11-06", "label": "Prize", "img": "https://game.pawsociety.app/svg/HangingStageLight.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_72", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 72, "name": "Hanging Stationary Holder", "tm": "20 Jun 2011 to 25 Dec 2011", "hasTm": true, "startIso": "2011-06-20", "endIso": "2011-12-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/HangingStationaryHolder.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_73", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 73, "name": "Haunted Pirate Compass", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HauntedPirateCompass.svg", "optimalDate": ""}, {"id": "expensive_74", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 74, "name": "Haunted Pirate Lantern", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HauntedPirateLantern.svg", "optimalDate": ""}, {"id": "expensive_75", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 75, "name": "Holdable Sparkler", "tm": "8 Aug 2011 to 12 Feb 2012", "hasTm": true, "startIso": "2011-08-08", "endIso": "2012-02-12", "label": "Prize", "img": "https://game.pawsociety.app/svg/HoldableSparkler.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_76", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 76, "name": "Horned Viking Helmet", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HornedVikingHelmet.svg", "optimalDate": ""}, {"id": "expensive_77", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 77, "name": "Horror Carnival Ball", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HorrorCarnivalBall.svg", "optimalDate": ""}, {"id": "expensive_78", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 78, "name": "Hospital Disinfectant", "tm": "27 Dec 2010 to 24 Apr 2011", "hasTm": true, "startIso": "2010-12-27", "endIso": "2011-04-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/HospitalDisinfectant.svg", "optimalDate": ""}, {"id": "expensive_79", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 79, "name": "Hospital Small Green Plant", "tm": "27 Dec 2010 to 19 Jun 2011", "hasTm": true, "startIso": "2010-12-27", "endIso": "2011-06-19", "label": "Prize", "img": "https://game.pawsociety.app/svg/HospitalSmallGreenPlant.svg", "optimalDate": ""}, {"id": "expensive_80", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 80, "name": "Inventor Poster", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/InventorPoster.svg", "optimalDate": ""}, {"id": "expensive_81", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 81, "name": "Isis Headdress", "tm": "3 Oct 2011 to 8 Apr 2012", "hasTm": true, "startIso": "2011-10-03", "endIso": "2012-04-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/IsisHeaddress.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_82", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 82, "name": "Lavender Petal Wings", "tm": "26 Sept 2011 to 1 Apr 2012", "hasTm": true, "startIso": "2011-09-26", "endIso": "2012-04-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/LavenderPetalWings.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_83", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 83, "name": "Lavish Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/LavishHat.svg", "optimalDate": ""}, {"id": "expensive_84", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 84, "name": "Leprechaun Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/LeprechaunHat.svg", "optimalDate": ""}, {"id": "expensive_85", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 85, "name": "Loony Witch Plushie", "tm": "11 Jul 2011 to 15 Jan 2012", "hasTm": true, "startIso": "2011-07-11", "endIso": "2012-01-15", "label": "Prize", "img": "https://game.pawsociety.app/svg/LoonyWitchPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_86", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 86, "name": "Lucky Dreamcatcher", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/LuckyDreamcatcher.svg", "optimalDate": ""}, {"id": "expensive_87", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 87, "name": "Mad Hatter Pin Cushion", "tm": "7 Mar 2011 to 24 Jul 2011", "hasTm": true, "startIso": "2011-03-07", "endIso": "2011-07-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/MadHatterPinCushion.svg", "optimalDate": ""}, {"id": "expensive_88", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 88, "name": "Mad Scientist Brain Cap", "tm": "25 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-25", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/MadScientistBrainCap.svg", "optimalDate": ""}, {"id": "expensive_89", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 89, "name": "Magnifying Glass", "tm": "27 Jun 2011 to 1 Jan 2012", "hasTm": true, "startIso": "2011-06-27", "endIso": "2012-01-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/MagnifyingGlass.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_90", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 90, "name": "Marie Antoinette Plushie", "tm": "22 Aug 2011 to 26 Feb 2012", "hasTm": true, "startIso": "2011-08-22", "endIso": "2012-02-26", "label": "Prize", "img": "https://game.pawsociety.app/svg/MarieAntoinettePlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_91", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 91, "name": "Martian Helmet", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/MartianHelmet.svg", "optimalDate": ""}, {"id": "expensive_92", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 92, "name": "Mayan Treasure Map", "tm": "14 Feb 2011 to 8 May 2011", "hasTm": true, "startIso": "2011-02-14", "endIso": "2011-05-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/MayanTreasureMap.svg", "optimalDate": ""}, {"id": "expensive_93", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 93, "name": "Menage Tea Set", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/MenageTeaSet.svg", "optimalDate": ""}, {"id": "expensive_94", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 94, "name": "Menage Wall Light", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/MenageWallLight.svg", "optimalDate": ""}, {"id": "expensive_95", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 95, "name": "Mochi Bunny Plushie", "tm": "20 Sept 2010 to 5 Jun 2011", "hasTm": true, "startIso": "2010-09-20", "endIso": "2011-06-05", "label": "Prize", "img": "https://game.pawsociety.app/svg/MochiBunnyPlushie.svg", "optimalDate": ""}, {"id": "expensive_96", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 96, "name": "Modern Luxury Celebration Table", "tm": "28 Mar 2011 to 2 Oct 2011", "hasTm": true, "startIso": "2011-03-28", "endIso": "2011-10-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/ModernLuxuryCelebrationTable.svg", "optimalDate": ""}, {"id": "expensive_97", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 97, "name": "Money Bags", "tm": "9 Aug 2010 to 13 Feb 2011", "hasTm": true, "startIso": "2010-08-09", "endIso": "2011-02-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/MoneyBags.svg", "optimalDate": ""}, {"id": "expensive_98", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 98, "name": "Museum Burglar Plushie", "tm": "28 Mar 2011 to 10 Jul 2011", "hasTm": true, "startIso": "2011-03-28", "endIso": "2011-07-10", "label": "Prize", "img": "https://game.pawsociety.app/svg/MuseumBurglarPlushie.svg", "optimalDate": ""}, {"id": "expensive_99", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 99, "name": "New Year Mask", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/NewYearMask.svg", "optimalDate": ""}, {"id": "expensive_100", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 100, "name": "Opera House Candle Pan", "tm": "10 Jan 2011 to 24 Apr 2011", "hasTm": true, "startIso": "2011-01-10", "endIso": "2011-04-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/OperaHouseCandlePan.svg", "optimalDate": ""}, {"id": "expensive_101", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 101, "name": "Orange Juice Machine", "tm": "23 Aug 2010 to 6 Feb 2011", "hasTm": true, "startIso": "2010-08-23", "endIso": "2011-02-06", "label": "Prize", "img": "https://game.pawsociety.app/svg/OrangeJuiceMachine.svg", "optimalDate": ""}, {"id": "expensive_102", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 102, "name": "Ornament Candle", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/OrnamentCandle.svg", "optimalDate": ""}, {"id": "expensive_103", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 103, "name": "Pandora Headgear", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PandoraHeadgear.svg", "optimalDate": ""}, {"id": "expensive_104", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 104, "name": "Pandora Spear", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PandoraSpear.svg", "optimalDate": ""}, {"id": "expensive_105", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 105, "name": "Patchwork Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PatchworkDecor.svg", "optimalDate": ""}, {"id": "expensive_106", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 106, "name": "Patchy Lamp", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PatchyLamp.svg", "optimalDate": ""}, {"id": "expensive_107", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 107, "name": "Pea in a Pod Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PeainaPodDecor.svg", "optimalDate": ""}, {"id": "expensive_108", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 108, "name": "Pear Plushie", "tm": "6 Jun 2011 to 14 Aug 2011", "hasTm": true, "startIso": "2011-06-06", "endIso": "2011-08-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/PearPlushie.svg", "optimalDate": ""}, {"id": "expensive_109", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 109, "name": "Pile of Holiday Clothes", "tm": "1 Aug 2011 to 5 Feb 2012", "hasTm": true, "startIso": "2011-08-01", "endIso": "2012-02-05", "label": "Prize", "img": "https://game.pawsociety.app/svg/PileofHolidayClothes.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_110", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 110, "name": "Pink Candy Pillow", "tm": "4 Oct 2010 to 27 Mar 2011", "hasTm": true, "startIso": "2010-10-04", "endIso": "2011-03-27", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkCandyPillow.svg", "optimalDate": ""}, {"id": "expensive_111", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 111, "name": "Pink Girl Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkGirlPlushie.svg", "optimalDate": ""}, {"id": "expensive_112", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 112, "name": "Pink Headphones", "tm": "23 Aug 2010 to 7 Nov 2010", "hasTm": true, "startIso": "2010-08-23", "endIso": "2010-11-07", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkHeadphones.svg", "optimalDate": ""}, {"id": "expensive_113", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 113, "name": "Pink Kettle", "tm": "6 Sept 2010 to 18 Dec 2011", "hasTm": true, "startIso": "2010-09-06", "endIso": "2011-12-18", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkKettle.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_114", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 114, "name": "Pirates Ship Deck Grate", "tm": "16 May 2011 to 20 Nov 2011", "hasTm": true, "startIso": "2011-05-16", "endIso": "2011-11-20", "label": "Prize", "img": "https://game.pawsociety.app/svg/PiratesShipDeckGrate.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_115", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 115, "name": "Pomelo Hat", "tm": "20 Sept 2010 to 14 Nov 2010", "hasTm": true, "startIso": "2010-09-20", "endIso": "2010-11-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/PomeloHat.svg", "optimalDate": ""}, {"id": "expensive_116", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 116, "name": "Portable Drink Cooler", "tm": "21 Feb 2011 to 15 May 2011", "hasTm": true, "startIso": "2011-02-21", "endIso": "2011-05-15", "label": "Prize", "img": "https://game.pawsociety.app/svg/PortableDrinkCooler.svg", "optimalDate": ""}, {"id": "expensive_117", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 117, "name": "Priest Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PriestPlushie.svg", "optimalDate": ""}, {"id": "expensive_118", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 118, "name": "Prince Doll", "tm": "12 Apr 2010 to 13 Feb 2011", "hasTm": true, "startIso": "2010-04-12", "endIso": "2011-02-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/PrinceDoll.svg", "optimalDate": ""}, {"id": "expensive_119", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 119, "name": "Rainbow Headphones", "tm": "20 Jun 2011 to 25 Dec 2011", "hasTm": true, "startIso": "2011-06-20", "endIso": "2011-12-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/RainbowHeadphones.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_120", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 120, "name": "Rapunzel Ribbon Clip", "tm": "24 Jan 2011 to 24 Apr 2011", "hasTm": true, "startIso": "2011-01-24", "endIso": "2011-04-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/RapunzelRibbonClip.svg", "optimalDate": ""}, {"id": "expensive_121", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 121, "name": "Rapunzel Towel Holder", "tm": "17 Jan 2011 to 14 Aug 2011", "hasTm": true, "startIso": "2011-01-17", "endIso": "2011-08-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/RapunzelTowelHolder.svg", "optimalDate": ""}, {"id": "expensive_122", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 122, "name": "Red Japanese Ogre Mask", "tm": "13 Sept 2010 to 20 Mar 2011", "hasTm": true, "startIso": "2010-09-13", "endIso": "2011-03-20", "label": "Prize", "img": "https://game.pawsociety.app/svg/RedJapaneseOgreMask.svg", "optimalDate": ""}, {"id": "expensive_123", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 123, "name": "Red Pets College Flag", "tm": "27 Sept 2010 to 13 Mar 2011", "hasTm": true, "startIso": "2010-09-27", "endIso": "2011-03-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/RedPetsCollegeFlag.svg", "optimalDate": ""}, {"id": "expensive_124", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 124, "name": "Regal Red Roses Decor", "tm": "25 Apr 2011 to 30 Oct 2011", "hasTm": true, "startIso": "2011-04-25", "endIso": "2011-10-30", "label": "Prize", "img": "https://game.pawsociety.app/svg/RegalRedRosesDecor.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_125", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 125, "name": "Roast Suckling Pig Decor", "tm": "31 Jan 2011 to 27 Mar 2011", "hasTm": true, "startIso": "2011-01-31", "endIso": "2011-03-27", "label": "Prize", "img": "https://game.pawsociety.app/svg/RoastSucklingPigDecor.svg", "optimalDate": ""}, {"id": "expensive_126", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 126, "name": "Rolled up Towels", "tm": "1 Aug 2011 to 5 Feb 2012", "hasTm": true, "startIso": "2011-08-01", "endIso": "2012-02-05", "label": "Prize", "img": "https://game.pawsociety.app/svg/RolledupTowels.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_127", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 127, "name": "Rooftop Terrace Candle", "tm": "27 Dec 2010 to 17 Apr 2011", "hasTm": true, "startIso": "2010-12-27", "endIso": "2011-04-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/RooftopTerraceCandle.svg", "optimalDate": ""}, {"id": "expensive_128", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 128, "name": "Rooster Plate Decor", "tm": "1 Nov 2010 to 29 May 2011", "hasTm": true, "startIso": "2010-11-01", "endIso": "2011-05-29", "label": "Prize", "img": "https://game.pawsociety.app/svg/RoosterPlateDecor.svg", "optimalDate": ""}, {"id": "expensive_129", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 129, "name": "Royal Groom Plushie", "tm": "25 Apr 2011 to 7 Aug 2011", "hasTm": true, "startIso": "2011-04-25", "endIso": "2011-08-07", "label": "Prize", "img": "https://game.pawsociety.app/svg/RoyalGroomPlushie.svg", "optimalDate": ""}, {"id": "expensive_130", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 130, "name": "Sack of Candies", "tm": "18 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-18", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/SackofCandies.svg", "optimalDate": ""}, {"id": "expensive_131", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 131, "name": "Sacred Cat Plushie", "tm": "3 Oct 2011 to 8 Apr 2012", "hasTm": true, "startIso": "2011-10-03", "endIso": "2012-04-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/SacredCatPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_132", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 132, "name": "Seaweed Decor", "tm": "21 Mar 2011 to 17 Jul 2011", "hasTm": true, "startIso": "2011-03-21", "endIso": "2011-07-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/SeaweedDecor.svg", "optimalDate": ""}, {"id": "expensive_133", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 133, "name": "Shamrock Chair", "tm": "16 Mar 2009 to 20 Sept 2009", "hasTm": true, "startIso": "2009-03-16", "endIso": "2009-09-20", "label": "Prize", "img": "https://game.pawsociety.app/svg/ShamrockChair.svg", "optimalDate": ""}, {"id": "expensive_134", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 134, "name": "Shell Phone", "tm": "21 Mar 2011 to 25 Sept 2011", "hasTm": true, "startIso": "2011-03-21", "endIso": "2011-09-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/ShellPhone.svg", "optimalDate": ""}, {"id": "expensive_135", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 135, "name": "Shifus Banner", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ShifusBanner.svg", "optimalDate": ""}, {"id": "expensive_136", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 136, "name": "Shire Wall Lamp", "tm": "30 May 2011 to 4 Dec 2011", "hasTm": true, "startIso": "2011-05-30", "endIso": "2011-12-04", "label": "Prize", "img": "https://game.pawsociety.app/svg/ShireWallLamp.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_137", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 137, "name": "Sketch Clock", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SketchClock.svg", "optimalDate": ""}, {"id": "expensive_138", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 138, "name": "Sketched Candlestand", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SketchedCandlestand.svg", "optimalDate": ""}, {"id": "expensive_139", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 139, "name": "Sleepy Pig Plushie", "tm": "2 Aug 2010 to 1 May 2011", "hasTm": true, "startIso": "2010-08-02", "endIso": "2011-05-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/SleepyPigPlushie.svg", "optimalDate": ""}, {"id": "expensive_140", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 140, "name": "SLR Camera", "tm": "28 Mar 2011 to 26 Jun 2011", "hasTm": true, "startIso": "2011-03-28", "endIso": "2011-06-26", "label": "Prize", "img": "https://game.pawsociety.app/svg/SLRCamera.svg", "optimalDate": ""}, {"id": "expensive_141", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 141, "name": "Smart Wizard Plushie", "tm": "4 Jul 2011 to 8 Jan 2012", "hasTm": true, "startIso": "2011-07-04", "endIso": "2012-01-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/SmartWizardPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_142", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 142, "name": "Snowman Snow Globe", "tm": "13 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-13", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/SnowmanSnowGlobe.svg", "optimalDate": ""}, {"id": "expensive_143", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 143, "name": "Spicy Telephone", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SpicyTelephone.svg", "optimalDate": ""}, {"id": "expensive_144", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 144, "name": "Spoilt Wizard Plushie", "tm": "18 Jul 2011 to 22 Jan 2012", "hasTm": true, "startIso": "2011-07-18", "endIso": "2012-01-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/SpoiltWizardPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_145", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 145, "name": "Spring Patio Seat", "tm": "18 Apr 2011 to 17 Jul 2011", "hasTm": true, "startIso": "2011-04-18", "endIso": "2011-07-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/SpringPatioSeat.svg", "optimalDate": ""}, {"id": "expensive_146", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 146, "name": "Spring Picnic Basket", "tm": "18 Apr 2011 to 23 Oct 2011", "hasTm": true, "startIso": "2011-04-18", "endIso": "2011-10-23", "label": "Prize", "img": "https://game.pawsociety.app/svg/SpringPicnicBasket.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_147", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 147, "name": "Star Bright Lantern", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/StarBrightLantern.svg", "optimalDate": ""}, {"id": "expensive_148", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 148, "name": "Star Icicles Wall Decor", "tm": "5 Dec 2011 to 10 Jun 2012", "hasTm": true, "startIso": "2011-12-05", "endIso": "2012-06-10", "label": "Prize", "img": "https://game.pawsociety.app/svg/StarIciclesWallDecor.svg", "optimalDate": ""}, {"id": "expensive_149", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 149, "name": "Strawberry Wafer Bench", "tm": "25 Jul 2011 to 29 Jan 2012", "hasTm": true, "startIso": "2011-07-25", "endIso": "2012-01-29", "label": "Prize", "img": "https://game.pawsociety.app/svg/StrawberryWaferBench.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_150", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 150, "name": "Stylish Mobile Phone", "tm": "6 Dec 2010 to 10 Jul 2011", "hasTm": true, "startIso": "2010-12-06", "endIso": "2011-07-10", "label": "Prize", "img": "https://game.pawsociety.app/svg/StylishMobilePhone.svg", "optimalDate": ""}, {"id": "expensive_151", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 151, "name": "Sweet Vase", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SweetVase.svg", "optimalDate": ""}, {"id": "expensive_152", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 152, "name": "Sweetheart Pink Rug", "tm": "23 May 2011 to 27 Nov 2011", "hasTm": true, "startIso": "2011-05-23", "endIso": "2011-11-27", "label": "Prize", "img": "https://game.pawsociety.app/svg/SweetheartPinkRug.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_153", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 153, "name": "Sweetheart Wall Clock", "tm": "23 May 2011 to 27 Nov 2011", "hasTm": true, "startIso": "2011-05-23", "endIso": "2011-11-27", "label": "Prize", "img": "https://game.pawsociety.app/svg/SweetheartWallClock.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_154", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 154, "name": "Symbolic Dove", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SymbolicDove.svg", "optimalDate": ""}, {"id": "expensive_155", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 155, "name": "Theater Masks", "tm": "10 Jan 2011 to 17 Jul 2011", "hasTm": true, "startIso": "2011-01-10", "endIso": "2011-07-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/TheaterMasks.svg", "optimalDate": ""}, {"id": "expensive_156", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 156, "name": "Totem Mask", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/TotemMask.svg", "optimalDate": ""}, {"id": "expensive_157", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 157, "name": "Toy Banana", "tm": "19 Jul 2010 to 27 Feb 2011", "hasTm": true, "startIso": "2010-07-19", "endIso": "2011-02-27", "label": "Prize", "img": "https://game.pawsociety.app/svg/ToyBanana.svg", "optimalDate": ""}, {"id": "expensive_158", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 158, "name": "Toy Ray Shooter", "tm": "11 Apr 2011 to 16 Oct 2011", "hasTm": true, "startIso": "2011-04-11", "endIso": "2011-10-16", "label": "Prize", "img": "https://game.pawsociety.app/svg/ToyRayShooter.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_159", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 159, "name": "Toy Shop Miniature Christmas Tree", "tm": "22 Nov 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-11-22", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/ToyShopMiniatureChristmasTree.svg", "optimalDate": ""}, {"id": "expensive_160", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 160, "name": "Toy Shop Pile of Presents", "tm": "22 Nov 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-11-22", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/ToyShopPileofPresents.svg", "optimalDate": ""}, {"id": "expensive_161", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 161, "name": "Train Station Platform Sign", "tm": "4 Jul 2011 to 8 Jan 2012", "hasTm": true, "startIso": "2011-07-04", "endIso": "2012-01-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/TrainStationPlatformSign.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_162", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 162, "name": "Underworld Shards Decor", "tm": "9 May 2011 to 24 Jul 2011", "hasTm": true, "startIso": "2011-05-09", "endIso": "2011-07-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/UnderworldShardsDecor.svg", "optimalDate": ""}, {"id": "expensive_163", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 163, "name": "Underworld Tail", "tm": "9 May 2011 to 13 Nov 2011", "hasTm": true, "startIso": "2011-05-09", "endIso": "2011-11-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/UnderworldTail.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_164", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 164, "name": "Union Jack Guitar", "tm": "2 May 2011 to 6 Nov 2011", "hasTm": true, "startIso": "2011-05-02", "endIso": "2011-11-06", "label": "Prize", "img": "https://game.pawsociety.app/svg/UnionJackGuitar.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_165", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 165, "name": "Valentine Flower Wallpaper", "tm": "7 Feb 2011 to 15 May 2011", "hasTm": true, "startIso": "2011-02-07", "endIso": "2011-05-15", "label": "Prize", "img": "https://game.pawsociety.app/svg/ValentineFlowerWallpaper.svg", "optimalDate": ""}, {"id": "expensive_166", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 166, "name": "Valentine Small Bear", "tm": "7 Feb 2011 to 14 Aug 2011", "hasTm": true, "startIso": "2011-02-07", "endIso": "2011-08-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/ValentineSmallBear.svg", "optimalDate": ""}, {"id": "expensive_167", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 167, "name": "Vanilla Birthday Candle", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/VanillaBirthdayCandle.svg", "optimalDate": ""}, {"id": "expensive_168", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 168, "name": "Veggie Peacock Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/VeggiePeacockDecor.svg", "optimalDate": ""}, {"id": "expensive_169", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 169, "name": "Victorian Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/VictorianHat.svg", "optimalDate": ""}, {"id": "expensive_170", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 170, "name": "Victorian Umbrella", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/VictorianUmbrella.svg", "optimalDate": ""}, {"id": "expensive_171", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 171, "name": "Vintage Cream Chair", "tm": "24 Jan 2011 to 26 Jun 2011", "hasTm": true, "startIso": "2011-01-24", "endIso": "2011-06-26", "label": "Prize", "img": "https://game.pawsociety.app/svg/VintageCreamChair.svg", "optimalDate": ""}, {"id": "expensive_172", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 172, "name": "Vintage Lady Cream Purse", "tm": "24 Jan 2011 to 31 Jul 2011", "hasTm": true, "startIso": "2011-01-24", "endIso": "2011-07-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/VintageLadyCreamPurse.svg", "optimalDate": ""}, {"id": "expensive_173", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 173, "name": "Vintage Leather Hat", "tm": "15 Nov 2010 to 22 May 2011", "hasTm": true, "startIso": "2010-11-15", "endIso": "2011-05-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/VintageLeatherHat.svg", "optimalDate": ""}, {"id": "expensive_174", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 174, "name": "White Paw Reading Model", "tm": "5 Sept 2011 to 11 Mar 2012", "hasTm": true, "startIso": "2011-09-05", "endIso": "2012-03-11", "label": "Prize", "img": "https://game.pawsociety.app/svg/WhitePawReadingModel.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_175", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 175, "name": "Wild Photo Frame", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WildPhotoFrame.svg", "optimalDate": ""}, {"id": "expensive_176", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 176, "name": "Wild Torch", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WildTorch.svg", "optimalDate": ""}, {"id": "expensive_177", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 177, "name": "Winfrey Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WinfreyPlushie.svg", "optimalDate": ""}, {"id": "expensive_178", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 178, "name": "Winged Monster Plushie", "tm": "30 May 2011 to 4 Dec 2011", "hasTm": true, "startIso": "2011-05-30", "endIso": "2011-12-04", "label": "Prize", "img": "https://game.pawsociety.app/svg/WingedMonsterPlushie.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_179", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 179, "name": "Winter Ear Muffs", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WinterEarMuffs.svg", "optimalDate": ""}, {"id": "expensive_180", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 180, "name": "Winter Prom Earrings", "tm": "11 Jul 2011 to 15 Jan 2012", "hasTm": true, "startIso": "2011-07-11", "endIso": "2012-01-15", "label": "Prize", "img": "https://game.pawsociety.app/svg/WinterPromEarrings.svg", "optimalDate": "03 Oct 2011 – 16 Oct 2011"}, {"id": "expensive_181", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 181, "name": "Winter Walrus Plushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WinterWalrusPlushie.svg", "optimalDate": ""}, {"id": "expensive_182", "cat": "expensive", "catLabel": "Expensive Mystery Box", "stt": 182, "name": "Zombies Wall Sticker", "tm": "18 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-18", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/ZombiesWallSticker.svg", "optimalDate": ""}, {"id": "mystery_1", "cat": "mystery", "catLabel": "Mystery Box", "stt": 1, "name": "Alice Teacups Decor", "tm": "7 Mar 2011 to 11 Sept 2011", "hasTm": true, "startIso": "2011-03-07", "endIso": "2011-09-11", "label": "Prize", "img": "https://game.pawsociety.app/svg/AliceTeacupsDecor.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_2", "cat": "mystery", "catLabel": "Mystery Box", "stt": 2, "name": "Angel Sleeping Cap", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/AngelSleepingCap.svg", "optimalDate": ""}, {"id": "mystery_3", "cat": "mystery", "catLabel": "Mystery Box", "stt": 3, "name": "Apple Green Curtain", "tm": "6 Jun 2011 to 11 Dec 2011", "hasTm": true, "startIso": "2011-06-06", "endIso": "2011-12-11", "label": "Prize", "img": "https://game.pawsociety.app/svg/AppleGreenCurtain.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_4", "cat": "mystery", "catLabel": "Mystery Box", "stt": 4, "name": "Aqua Coral", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/AquaCoral.svg", "optimalDate": ""}, {"id": "mystery_5", "cat": "mystery", "catLabel": "Mystery Box", "stt": 5, "name": "Arabian Market Door Sign", "tm": "8 Nov 2010 to 26 Jun 2011", "hasTm": true, "startIso": "2010-11-08", "endIso": "2011-06-26", "label": "Prize", "img": "https://game.pawsociety.app/svg/ArabianMarketDoorSign.svg", "optimalDate": ""}, {"id": "mystery_6", "cat": "mystery", "catLabel": "Mystery Box", "stt": 6, "name": "Autumn Basket Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/AutumnBasketDecor.svg", "optimalDate": ""}, {"id": "mystery_7", "cat": "mystery", "catLabel": "Mystery Box", "stt": 7, "name": "Birdie Nest", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/BirdieNest.svg", "optimalDate": ""}, {"id": "mystery_8", "cat": "mystery", "catLabel": "Mystery Box", "stt": 8, "name": "Blue Chinese Teapot", "tm": "31 Jan 2011 to 14 Aug 2011", "hasTm": true, "startIso": "2011-01-31", "endIso": "2011-08-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/BlueChineseTeapot.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_9", "cat": "mystery", "catLabel": "Mystery Box", "stt": 9, "name": "Blue Shell Wall Light", "tm": "21 Mar 2011 to 25 Sept 2011", "hasTm": true, "startIso": "2011-03-21", "endIso": "2011-09-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/BlueShellWallLight.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_10", "cat": "mystery", "catLabel": "Mystery Box", "stt": 10, "name": "Bohemian Prince Lamp", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/BohemianPrinceLamp.svg", "optimalDate": ""}, {"id": "mystery_11", "cat": "mystery", "catLabel": "Mystery Box", "stt": 11, "name": "Brown Cat Plushie", "tm": "30 Aug 2010 to 6 Mar 2011", "hasTm": true, "startIso": "2010-08-30", "endIso": "2011-03-06", "label": "Prize", "img": "https://game.pawsociety.app/svg/BrownCatPlushie.svg", "optimalDate": ""}, {"id": "mystery_12", "cat": "mystery", "catLabel": "Mystery Box", "stt": 12, "name": "Bunny Frosting Hairdo", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/BunnyFrostingHairdo.svg", "optimalDate": ""}, {"id": "mystery_13", "cat": "mystery", "catLabel": "Mystery Box", "stt": 13, "name": "Butterfly Antennas", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ButterflyAntennas.svg", "optimalDate": ""}, {"id": "mystery_14", "cat": "mystery", "catLabel": "Mystery Box", "stt": 14, "name": "Calculator", "tm": "27 Sept 2010 to 6 Mar 2011", "hasTm": true, "startIso": "2010-09-27", "endIso": "2011-03-06", "label": "Prize", "img": "https://game.pawsociety.app/svg/Calculator.svg", "optimalDate": ""}, {"id": "mystery_15", "cat": "mystery", "catLabel": "Mystery Box", "stt": 15, "name": "Captains Candle Holder", "tm": "16 May 2011 to 20 Nov 2011", "hasTm": true, "startIso": "2011-05-16", "endIso": "2011-11-20", "label": "Prize", "img": "https://game.pawsociety.app/svg/CaptainsCandleHolder.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_16", "cat": "mystery", "catLabel": "Mystery Box", "stt": 16, "name": "Ceremonial Scissors", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CeremonialScissors.svg", "optimalDate": ""}, {"id": "mystery_17", "cat": "mystery", "catLabel": "Mystery Box", "stt": 17, "name": "Charmed Castle Curtain", "tm": "13 Jun 2011 to 18 Dec 2011", "hasTm": true, "startIso": "2011-06-13", "endIso": "2011-12-18", "label": "Prize", "img": "https://game.pawsociety.app/svg/CharmedCastleCurtain.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_18", "cat": "mystery", "catLabel": "Mystery Box", "stt": 18, "name": "Cheese Pillow", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CheesePillow.svg", "optimalDate": ""}, {"id": "mystery_19", "cat": "mystery", "catLabel": "Mystery Box", "stt": 19, "name": "Chili Jar", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ChiliJar.svg", "optimalDate": ""}, {"id": "mystery_20", "cat": "mystery", "catLabel": "Mystery Box", "stt": 20, "name": "Christmas Cap", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ChristmasCap.svg", "optimalDate": ""}, {"id": "mystery_21", "cat": "mystery", "catLabel": "Mystery Box", "stt": 21, "name": "Cinderella Homemade Headband", "tm": "14 Mar 2011 to 31 Jul 2011", "hasTm": true, "startIso": "2011-03-14", "endIso": "2011-07-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/CinderellaHomemadeHeadband.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_22", "cat": "mystery", "catLabel": "Mystery Box", "stt": 22, "name": "Cobweb Cap", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CobwebCap.svg", "optimalDate": ""}, {"id": "mystery_23", "cat": "mystery", "catLabel": "Mystery Box", "stt": 23, "name": "Colorful Egyptian Urn", "tm": "3 Oct 2011 to 8 Apr 2012", "hasTm": true, "startIso": "2011-10-03", "endIso": "2012-04-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/ColorfulEgyptianUrn.svg", "optimalDate": ""}, {"id": "mystery_24", "cat": "mystery", "catLabel": "Mystery Box", "stt": 24, "name": "Cool Citrus Slushie", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CoolCitrusSlushie.svg", "optimalDate": ""}, {"id": "mystery_25", "cat": "mystery", "catLabel": "Mystery Box", "stt": 25, "name": "Country Pasta Jar", "tm": "1 Nov 2010 to 27 Feb 2011", "hasTm": true, "startIso": "2010-11-01", "endIso": "2011-02-27", "label": "Prize", "img": "https://game.pawsociety.app/svg/CountryPastaJar.svg", "optimalDate": ""}, {"id": "mystery_26", "cat": "mystery", "catLabel": "Mystery Box", "stt": 26, "name": "Cup and Napkin Decor", "tm": "30 May 2011 to 4 Dec 2011", "hasTm": true, "startIso": "2011-05-30", "endIso": "2011-12-04", "label": "Prize", "img": "https://game.pawsociety.app/svg/CupandNapkinDecor.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_27", "cat": "mystery", "catLabel": "Mystery Box", "stt": 27, "name": "Cupid Letter", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/CupidLetter.svg", "optimalDate": ""}, {"id": "mystery_28", "cat": "mystery", "catLabel": "Mystery Box", "stt": 28, "name": "Cute Halloween Toy Mic", "tm": "4 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-04", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/CuteHalloweenToyMic.svg", "optimalDate": ""}, {"id": "mystery_29", "cat": "mystery", "catLabel": "Mystery Box", "stt": 29, "name": "Decorative Halloween Handbag", "tm": "11 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-11", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/DecorativeHalloweenHandbag.svg", "optimalDate": ""}, {"id": "mystery_30", "cat": "mystery", "catLabel": "Mystery Box", "stt": 30, "name": "Easter Photo Frame", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/EasterPhotoFrame.svg", "optimalDate": ""}, {"id": "mystery_31", "cat": "mystery", "catLabel": "Mystery Box", "stt": 31, "name": "Evil Stocking", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/EvilStocking.svg", "optimalDate": ""}, {"id": "mystery_32", "cat": "mystery", "catLabel": "Mystery Box", "stt": 32, "name": "Fable Violin", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FableViolin.svg", "optimalDate": ""}, {"id": "mystery_33", "cat": "mystery", "catLabel": "Mystery Box", "stt": 33, "name": "Floating Candles", "tm": "4 Jul 2011 to 8 Jan 2012", "hasTm": true, "startIso": "2011-07-04", "endIso": "2012-01-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/FloatingCandles.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_34", "cat": "mystery", "catLabel": "Mystery Box", "stt": 34, "name": "Fluffy Headphones", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/FluffyHeadphones.svg", "optimalDate": ""}, {"id": "mystery_35", "cat": "mystery", "catLabel": "Mystery Box", "stt": 35, "name": "Garden Party Jug", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/GardenPartyJug.svg", "optimalDate": ""}, {"id": "mystery_36", "cat": "mystery", "catLabel": "Mystery Box", "stt": 36, "name": "Gold Noisemaker", "tm": "27 Dec 2010 to 3 Jul 2011", "hasTm": true, "startIso": "2010-12-27", "endIso": "2011-07-03", "label": "Prize", "img": "https://game.pawsociety.app/svg/GoldNoisemaker.svg", "optimalDate": ""}, {"id": "mystery_37", "cat": "mystery", "catLabel": "Mystery Box", "stt": 37, "name": "Golden Dragon Egg Decor", "tm": "11 Jul 2011 to 15 Jan 2012", "hasTm": true, "startIso": "2011-07-11", "endIso": "2012-01-15", "label": "Prize", "img": "https://game.pawsociety.app/svg/GoldenDragonEggDecor.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_38", "cat": "mystery", "catLabel": "Mystery Box", "stt": 38, "name": "Haunted Pirate Flag", "tm": "15 Oct 2012 to 14 Apr 2013", "hasTm": true, "startIso": "2012-10-15", "endIso": "2013-04-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/HauntedPirateFlag.svg", "optimalDate": ""}, {"id": "mystery_39", "cat": "mystery", "catLabel": "Mystery Box", "stt": 39, "name": "Heart Lamp", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HeartLamp.svg", "optimalDate": ""}, {"id": "mystery_40", "cat": "mystery", "catLabel": "Mystery Box", "stt": 40, "name": "Horror Clown Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/HorrorClownHat.svg", "optimalDate": ""}, {"id": "mystery_41", "cat": "mystery", "catLabel": "Mystery Box", "stt": 41, "name": "Jar of Heart Candy", "tm": "7 Feb 2011 to 14 Aug 2011", "hasTm": true, "startIso": "2011-02-07", "endIso": "2011-08-14", "label": "Prize", "img": "https://game.pawsociety.app/svg/JarofHeartCandy.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_42", "cat": "mystery", "catLabel": "Mystery Box", "stt": 42, "name": "Lady Mirror", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/LadyMirror.svg", "optimalDate": ""}, {"id": "mystery_43", "cat": "mystery", "catLabel": "Mystery Box", "stt": 43, "name": "Lavish Fan", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/LavishFan.svg", "optimalDate": ""}, {"id": "mystery_44", "cat": "mystery", "catLabel": "Mystery Box", "stt": 44, "name": "Luminous Japanese Lantern", "tm": "13 Sept 2010 to 8 May 2011", "hasTm": true, "startIso": "2010-09-13", "endIso": "2011-05-08", "label": "Prize", "img": "https://game.pawsociety.app/svg/LuminousJapaneseLantern.svg", "optimalDate": ""}, {"id": "mystery_45", "cat": "mystery", "catLabel": "Mystery Box", "stt": 45, "name": "Martian Antenna", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/MartianAntenna.svg", "optimalDate": ""}, {"id": "mystery_46", "cat": "mystery", "catLabel": "Mystery Box", "stt": 46, "name": "Mayan Tribal Necklace", "tm": "14 Feb 2011 to 21 Aug 2011", "hasTm": true, "startIso": "2011-02-14", "endIso": "2011-08-21", "label": "Prize", "img": "https://game.pawsociety.app/svg/MayanTribalNecklace.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_47", "cat": "mystery", "catLabel": "Mystery Box", "stt": 47, "name": "Mince Pies for Santa", "tm": "6 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-06", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/MincePiesforSanta.svg", "optimalDate": ""}, {"id": "mystery_48", "cat": "mystery", "catLabel": "Mystery Box", "stt": 48, "name": "Modern Luxury Rug", "tm": "28 Mar 2011 to 2 Oct 2011", "hasTm": true, "startIso": "2011-03-28", "endIso": "2011-10-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/ModernLuxuryRug.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_49", "cat": "mystery", "catLabel": "Mystery Box", "stt": 49, "name": "Moss Basket", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/MossBasket.svg", "optimalDate": ""}, {"id": "mystery_50", "cat": "mystery", "catLabel": "Mystery Box", "stt": 50, "name": "Museum Crystal Decor", "tm": "28 Mar 2011 to 2 Oct 2011", "hasTm": true, "startIso": "2011-03-28", "endIso": "2011-10-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/MuseumCrystalDecor.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_51", "cat": "mystery", "catLabel": "Mystery Box", "stt": 51, "name": "New Year Pocket Watch", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/NewYearPocketWatch.svg", "optimalDate": ""}, {"id": "mystery_52", "cat": "mystery", "catLabel": "Mystery Box", "stt": 52, "name": "Odyssey TV", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/OdysseyTV.svg", "optimalDate": ""}, {"id": "mystery_53", "cat": "mystery", "catLabel": "Mystery Box", "stt": 53, "name": "Paint Set", "tm": "19 Sept 2011 to 25 Mar 2012", "hasTm": true, "startIso": "2011-09-19", "endIso": "2012-03-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/PaintSet.svg", "optimalDate": ""}, {"id": "mystery_54", "cat": "mystery", "catLabel": "Mystery Box", "stt": 54, "name": "Pandora Bow", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PandoraBow.svg", "optimalDate": ""}, {"id": "mystery_55", "cat": "mystery", "catLabel": "Mystery Box", "stt": 55, "name": "Patch Cushion", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PatchCushion.svg", "optimalDate": ""}, {"id": "mystery_56", "cat": "mystery", "catLabel": "Mystery Box", "stt": 56, "name": "Peppermint Cushion", "tm": "25 Jul 2011 to 29 Jan 2012", "hasTm": true, "startIso": "2011-07-25", "endIso": "2012-01-29", "label": "Prize", "img": "https://game.pawsociety.app/svg/PeppermintCushion.svg", "optimalDate": ""}, {"id": "mystery_57", "cat": "mystery", "catLabel": "Mystery Box", "stt": 57, "name": "Pettler Magazine", "tm": "18 Jul 2011 to 22 Jan 2012", "hasTm": true, "startIso": "2011-07-18", "endIso": "2012-01-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/PettlerMagazine.svg", "optimalDate": ""}, {"id": "mystery_58", "cat": "mystery", "catLabel": "Mystery Box", "stt": 58, "name": "Pink Bunny Ribbon", "tm": "20 Sept 2010 to 13 Feb 2011", "hasTm": true, "startIso": "2010-09-20", "endIso": "2011-02-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkBunnyRibbon.svg", "optimalDate": ""}, {"id": "mystery_59", "cat": "mystery", "catLabel": "Mystery Box", "stt": 59, "name": "Pink Hair Ribbon Bows", "tm": "21 Feb 2011 to 28 Aug 2011", "hasTm": true, "startIso": "2011-02-21", "endIso": "2011-08-28", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkHairRibbonBows.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_60", "cat": "mystery", "catLabel": "Mystery Box", "stt": 60, "name": "Pink Mushroom Decor", "tm": "26 Sept 2011 to 1 Apr 2012", "hasTm": true, "startIso": "2011-09-26", "endIso": "2012-04-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkMushroomDecor.svg", "optimalDate": ""}, {"id": "mystery_61", "cat": "mystery", "catLabel": "Mystery Box", "stt": 61, "name": "Pink Petmas 2010 Stocking", "tm": "20 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-20", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/PinkPetmas2010Stocking.svg", "optimalDate": ""}, {"id": "mystery_62", "cat": "mystery", "catLabel": "Mystery Box", "stt": 62, "name": "Pumpkin Lantern", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/PumpkinLantern.svg", "optimalDate": ""}, {"id": "mystery_63", "cat": "mystery", "catLabel": "Mystery Box", "stt": 63, "name": "Purple Ribboned Hat", "tm": "2 May 2011 to 6 Nov 2011", "hasTm": true, "startIso": "2011-05-02", "endIso": "2011-11-06", "label": "Prize", "img": "https://game.pawsociety.app/svg/PurpleRibbonedHat.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_64", "cat": "mystery", "catLabel": "Mystery Box", "stt": 64, "name": "Rainbow Backpack", "tm": "20 Jun 2011 to 25 Dec 2011", "hasTm": true, "startIso": "2011-06-20", "endIso": "2011-12-25", "label": "Prize", "img": "https://game.pawsociety.app/svg/RainbowBackpack.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_65", "cat": "mystery", "catLabel": "Mystery Box", "stt": 65, "name": "Rapunzel Polka Dot Teapot", "tm": "17 Jan 2011 to 24 Jul 2011", "hasTm": true, "startIso": "2011-01-17", "endIso": "2011-07-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/RapunzelPolkaDotTeapot.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_66", "cat": "mystery", "catLabel": "Mystery Box", "stt": 66, "name": "Red Snowflake Wallpaper", "tm": "13 Dec 2010 to 2 Jan 2011", "hasTm": true, "startIso": "2010-12-13", "endIso": "2011-01-02", "label": "Prize", "img": "https://game.pawsociety.app/svg/RedSnowflakeWallpaper.svg", "optimalDate": ""}, {"id": "mystery_67", "cat": "mystery", "catLabel": "Mystery Box", "stt": 67, "name": "Red Toy Car", "tm": "6 Sept 2010 to 13 Mar 2011", "hasTm": true, "startIso": "2010-09-06", "endIso": "2011-03-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/RedToyCar.svg", "optimalDate": ""}, {"id": "mystery_68", "cat": "mystery", "catLabel": "Mystery Box", "stt": 68, "name": "Redrum Wall Sticker", "tm": "18 Oct 2010 to 24 Oct 2010", "hasTm": true, "startIso": "2010-10-18", "endIso": "2010-10-24", "label": "Prize", "img": "https://game.pawsociety.app/svg/RedrumWallSticker.svg", "optimalDate": ""}, {"id": "mystery_69", "cat": "mystery", "catLabel": "Mystery Box", "stt": 69, "name": "Shamrock Wall Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ShamrockWallDecor.svg", "optimalDate": ""}, {"id": "mystery_70", "cat": "mystery", "catLabel": "Mystery Box", "stt": 70, "name": "Shifus Headband", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/ShifusHeadband.svg", "optimalDate": ""}, {"id": "mystery_71", "cat": "mystery", "catLabel": "Mystery Box", "stt": 71, "name": "Sketch Brush Decor", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SketchBrushDecor.svg", "optimalDate": ""}, {"id": "mystery_72", "cat": "mystery", "catLabel": "Mystery Box", "stt": 72, "name": "Spring Flowers Planter", "tm": "18 Apr 2011 to 23 Oct 2011", "hasTm": true, "startIso": "2011-04-18", "endIso": "2011-10-23", "label": "Prize", "img": "https://game.pawsociety.app/svg/SpringFlowersPlanter.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_73", "cat": "mystery", "catLabel": "Mystery Box", "stt": 73, "name": "Stack of Green Plates", "tm": "15 Aug 2011 to 19 Feb 2012", "hasTm": true, "startIso": "2011-08-15", "endIso": "2012-02-19", "label": "Prize", "img": "https://game.pawsociety.app/svg/StackofGreenPlates.svg", "optimalDate": ""}, {"id": "mystery_74", "cat": "mystery", "catLabel": "Mystery Box", "stt": 74, "name": "Stationery Holder", "tm": "28 Feb 2011 to 7 Aug 2011", "hasTm": true, "startIso": "2011-02-28", "endIso": "2011-08-07", "label": "Prize", "img": "https://game.pawsociety.app/svg/StationeryHolder.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_75", "cat": "mystery", "catLabel": "Mystery Box", "stt": 75, "name": "Sunny Days Umbrella", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/SunnyDaysUmbrella.svg", "optimalDate": ""}, {"id": "mystery_76", "cat": "mystery", "catLabel": "Mystery Box", "stt": 76, "name": "Tanning Oil", "tm": "1 Aug 2011 to 5 Feb 2012", "hasTm": true, "startIso": "2011-08-01", "endIso": "2012-02-05", "label": "Prize", "img": "https://game.pawsociety.app/svg/TanningOil.svg", "optimalDate": ""}, {"id": "mystery_77", "cat": "mystery", "catLabel": "Mystery Box", "stt": 77, "name": "Tea Leaves Set", "tm": "5 Sept 2011 to 11 Mar 2012", "hasTm": true, "startIso": "2011-09-05", "endIso": "2012-03-11", "label": "Prize", "img": "https://game.pawsociety.app/svg/TeaLeavesSet.svg", "optimalDate": ""}, {"id": "mystery_78", "cat": "mystery", "catLabel": "Mystery Box", "stt": 78, "name": "Tiki Fire Torch", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/TikiFireTorch.svg", "optimalDate": ""}, {"id": "mystery_79", "cat": "mystery", "catLabel": "Mystery Box", "stt": 79, "name": "Tube of Sunscreen", "tm": "27 Jun 2011 to 1 Jan 2012", "hasTm": true, "startIso": "2011-06-27", "endIso": "2012-01-01", "label": "Prize", "img": "https://game.pawsociety.app/svg/TubeofSunscreen.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_80", "cat": "mystery", "catLabel": "Mystery Box", "stt": 80, "name": "Turkey Feather Hat", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/TurkeyFeatherHat.svg", "optimalDate": ""}, {"id": "mystery_81", "cat": "mystery", "catLabel": "Mystery Box", "stt": 81, "name": "Underworld Whip", "tm": "9 May 2011 to 13 Nov 2011", "hasTm": true, "startIso": "2011-05-09", "endIso": "2011-11-13", "label": "Prize", "img": "https://game.pawsociety.app/svg/UnderworldWhip.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_82", "cat": "mystery", "catLabel": "Mystery Box", "stt": 82, "name": "Veggie Watering Can", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/VeggieWateringCan.svg", "optimalDate": ""}, {"id": "mystery_83", "cat": "mystery", "catLabel": "Mystery Box", "stt": 83, "name": "Victorian Fan", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/VictorianFan.svg", "optimalDate": ""}, {"id": "mystery_84", "cat": "mystery", "catLabel": "Mystery Box", "stt": 84, "name": "Viking Hammer", "tm": "13 Aug 2012 to 17 Feb 2013", "hasTm": true, "startIso": "2012-08-13", "endIso": "2013-02-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/VikingHammer.svg", "optimalDate": ""}, {"id": "mystery_85", "cat": "mystery", "catLabel": "Mystery Box", "stt": 85, "name": "Vintage Books", "tm": "15 Nov 2010 to 22 May 2011", "hasTm": true, "startIso": "2010-11-15", "endIso": "2011-05-22", "label": "Prize", "img": "https://game.pawsociety.app/svg/VintageBooks.svg", "optimalDate": ""}, {"id": "mystery_86", "cat": "mystery", "catLabel": "Mystery Box", "stt": 86, "name": "Vintage Brown Mat", "tm": "24 Jan 2011 to 29 May 2011", "hasTm": true, "startIso": "2011-01-24", "endIso": "2011-05-29", "label": "Prize", "img": "https://game.pawsociety.app/svg/VintageBrownMat.svg", "optimalDate": ""}, {"id": "mystery_87", "cat": "mystery", "catLabel": "Mystery Box", "stt": 87, "name": "Wedding Rings Cushion", "tm": "25 Apr 2011 to 17 Jul 2011", "hasTm": true, "startIso": "2011-04-25", "endIso": "2011-07-17", "label": "Prize", "img": "https://game.pawsociety.app/svg/WeddingRingsCushion.svg", "optimalDate": "11 Jul 2011 – 17 Jul 2011"}, {"id": "mystery_88", "cat": "mystery", "catLabel": "Mystery Box", "stt": 88, "name": "Wild Headgear", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WildHeadgear.svg", "optimalDate": ""}, {"id": "mystery_89", "cat": "mystery", "catLabel": "Mystery Box", "stt": 89, "name": "Winter Spear", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "Prize", "img": "https://game.pawsociety.app/svg/WinterSpear.svg", "optimalDate": ""}, {"id": "mystery_90", "cat": "mystery", "catLabel": "Mystery Box", "stt": 90, "name": "Wrought Iron Trick or Treat Decor", "tm": "25 Oct 2010 to 31 Oct 2010", "hasTm": true, "startIso": "2010-10-25", "endIso": "2010-10-31", "label": "Prize", "img": "https://game.pawsociety.app/svg/WroughtIronTrickorTreatDecor.svg", "optimalDate": ""}, {"id": "exception_1", "cat": "exception", "catLabel": "Ngoại lệ (Hiện giá tiền)", "stt": 1, "name": "Brain Shirt", "tm": "19 Jan 2009 to 26 Jul 2009", "hasTm": true, "startIso": "2009-01-19", "endIso": "2009-07-26", "label": "500 coins", "img": "https://game.pawsociety.app/pawpedia/art/BrainShirt.svg?v=c045059616", "optimalDate": ""}, {"id": "exception_2", "cat": "exception", "catLabel": "Ngoại lệ (Hiện giá tiền)", "stt": 2, "name": "Modern Table Lamp", "tm": "Không giới hạn ngày (không có dòng Time Machine)", "hasTm": false, "startIso": "", "endIso": "", "label": "3000 coins", "img": "https://game.pawsociety.app/svg/ModernTableLamp.svg", "optimalDate": ""}];
+const STORAGE_KEY = 'pawpedia_mystery_box_checked_v1';
+
+let checkedMap = {};
+try {
+  checkedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+} catch (e) {
+  checkedMap = {};
+}
+
+let state = {
+  tab: 'expensive',
+  search: '',
+  status: 'all',
+  tm: 'all',
+  sort: 'default',
+  view: 'table',
+  modalItemId: null
+};
+
+const $ = (id) => document.getElementById(id);
+
+function saveChecked() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function updateKPIs() {
+  const counts = {
+    all: { total: ITEMS.length, done: 0 },
+    expensive: { total: 0, done: 0 },
+    mystery: { total: 0, done: 0 },
+    exception: { total: 0, done: 0 }
+  };
+  for (const it of ITEMS) {
+    counts[it.cat].total++;
+    if (checkedMap[it.id]) {
+      counts.all.done++;
+      counts[it.cat].done++;
+    }
+  }
+  const setKpi = (prefix, done, total) => {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    $(`kpi-${prefix}-done`).textContent = done;
+    $(`kpi-${prefix}-pct`).textContent = pct + '%';
+    $(`kpi-${prefix}-bar`).style.width = pct + '%';
+  };
+  setKpi('total', counts.all.done, counts.all.total);
+  setKpi('exp', counts.expensive.done, counts.expensive.total);
+  setKpi('mys', counts.mystery.done, counts.mystery.total);
+  setKpi('exc', counts.exception.done, counts.exception.total);
+}
+
+function getFilteredItems() {
+  const q = state.search.trim().toLowerCase();
+  let list = ITEMS.filter((it) => {
+    if (state.tab !== 'all' && it.cat !== state.tab) return false;
+    const isChecked = !!checkedMap[it.id];
+    if (state.status === 'checked' && !isChecked) return false;
+    if (state.status === 'unchecked' && isChecked) return false;
+    if (state.tm === 'optimal' && !it.optimalDate) return false;
+    if (state.tm === 'dated' && !it.hasTm) return false;
+    if (state.tm === 'unlimited' && it.hasTm) return false;
+    if (q) {
+      const hay = `${it.name} ${it.tm} ${it.optimalDate} ${it.label} ${it.catLabel}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === 'optimal-first') {
+    list.sort((a, b) => (b.optimalDate ? 1 : 0) - (a.optimalDate ? 1 : 0) || a.cat.localeCompare(b.cat) || a.stt - b.stt);
+  } else if (state.sort === 'date-asc') {
+    list.sort((a, b) => {
+      if (a.startIso && b.startIso) return a.startIso.localeCompare(b.startIso) || a.stt - b.stt;
+      if (a.startIso) return -1;
+      if (b.startIso) return 1;
+      return a.stt - b.stt;
+    });
+  } else if (state.sort === 'unchecked-first') {
+    list.sort((a, b) => (checkedMap[a.id] ? 1 : 0) - (checkedMap[b.id] ? 1 : 0) || a.stt - b.stt);
+  }
+  return list;
+}
+
+function toggleItem(id, checked) {
+  if (checked) checkedMap[id] = true;
+  else delete checkedMap[id];
+  saveChecked();
+  updateKPIs();
+  // Update row/card state in place if not filtering by status
+  if (state.status !== 'all' || state.sort === 'unchecked-first') {
+    render();
+  } else {
+    const row = document.querySelector(`tr[data-id="${id}"]`);
+    if (row) {
+      row.classList.toggle('is-checked', checked);
+      const cb = row.querySelector('input.chk');
+      if (cb) cb.checked = checked;
+    }
+    const card = document.querySelector(`.item-card[data-id="${id}"]`);
+    if (card) {
+      card.classList.toggle('is-checked', checked);
+      const cb = card.querySelector('input.chk');
+      if (cb) cb.checked = checked;
+    }
+  }
+}
+
+function render() {
+  const list = getFilteredItems();
+  const checkedInView = list.filter((it) => checkedMap[it.id]).length;
+  $('result-count').textContent = `Hiển thị ${list.length} vật phẩm (đã kiểm kê ${checkedInView}/${list.length})`;
+
+  const tableWrap = $('table-container');
+  const gridWrap = $('grid-container');
+  const emptyEl = $('empty-state');
+
+  if (!list.length) {
+    tableWrap.classList.add('hidden');
+    gridWrap.classList.add('hidden');
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  if (state.view === 'table') {
+    tableWrap.classList.remove('hidden');
+    gridWrap.classList.add('hidden');
+    const html = list.map((it) => {
+      const isChecked = !!checkedMap[it.id];
+      const cls = [it.optimalDate ? 'is-optimal' : '', isChecked ? 'is-checked' : ''].filter(Boolean).join(' ');
+      const labelHtml = it.label === 'Prize'
+        ? `<span class="tag-prize">Prize</span>`
+        : `<span class="tag-price">${escapeHtml(it.label)}</span>`;
+      const tmHtml = it.hasTm
+        ? escapeHtml(it.tm)
+        : `<span class="tm-unlimited">Không giới hạn ngày</span>`;
+      const optHtml = it.optimalDate
+        ? `<span class="opt-badge">⭐ ${escapeHtml(it.optimalDate)}</span>`
+        : '';
+      const catSub = state.tab === 'all' ? `<div><span class="item-cat-sub">${escapeHtml(it.catLabel)}</span></div>` : '';
+      return `
+        <tr data-id="${it.id}" class="${cls}">
+          <td class="col-check"><input type="checkbox" class="chk" data-id="${it.id}" ${isChecked ? 'checked' : ''} /></td>
+          <td class="col-stt">${it.stt}</td>
+          <td class="col-img">
+            <img class="item-thumb" src="${escapeHtml(it.img)}" alt="${escapeHtml(it.name)}" loading="lazy" data-preview="${it.id}" />
+          </td>
+          <td class="col-name">
+            <div class="item-name">${escapeHtml(it.name)}</div>
+            ${catSub}
+          </td>
+          <td>${tmHtml}</td>
+          <td>${labelHtml}</td>
+          <td>${optHtml}</td>
+        </tr>
+      `;
+    }).join('');
+    $('table-body').innerHTML = html;
+  } else {
+    tableWrap.classList.add('hidden');
+    gridWrap.classList.remove('hidden');
+    const html = list.map((it) => {
+      const isChecked = !!checkedMap[it.id];
+      const cls = ['item-card', it.optimalDate ? 'is-optimal' : '', isChecked ? 'is-checked' : ''].filter(Boolean).join(' ');
+      const labelHtml = it.label === 'Prize'
+        ? `<span class="tag-prize">Prize</span>`
+        : `<span class="tag-price">${escapeHtml(it.label)}</span>`;
+      const tmText = it.hasTm ? escapeHtml(it.tm) : 'Không giới hạn ngày';
+      const optHtml = it.optimalDate ? `<span class="opt-badge">⭐ ${escapeHtml(it.optimalDate)}</span>` : '';
+      return `
+        <div class="${cls}" data-id="${it.id}">
+          <div class="card-top">
+            <span class="card-stt">#${it.stt} ${state.tab === 'all' ? '· ' + escapeHtml(it.catLabel.split(' ')[0]) : ''}</span>
+            <input type="checkbox" class="chk" data-id="${it.id}" ${isChecked ? 'checked' : ''} />
+          </div>
+          <div class="card-img-wrap" data-preview="${it.id}">
+            <img src="${escapeHtml(it.img)}" alt="${escapeHtml(it.name)}" loading="lazy" />
+          </div>
+          <div class="card-title">${escapeHtml(it.name)}</div>
+          <div class="card-meta">${tmText}</div>
+          <div class="card-footer">
+            ${labelHtml}
+            ${optHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+    gridWrap.innerHTML = html;
+  }
+}
+
+function openModal(id) {
+  const it = ITEMS.find((x) => x.id === id);
+  if (!it) return;
+  state.modalItemId = id;
+  $('modal-img').src = it.img;
+  $('modal-img').alt = it.name;
+  $('modal-name').textContent = it.name;
+  $('modal-badge').innerHTML = it.label === 'Prize'
+    ? `<span class="tag-prize">Prize</span>`
+    : `<span class="tag-price">${escapeHtml(it.label)}</span>`;
+  $('modal-cat').textContent = it.catLabel;
+  $('modal-tm').textContent = it.tm;
+  if (it.optimalDate) {
+    $('modal-opt-row').classList.remove('hidden');
+    $('modal-opt').textContent = it.optimalDate;
+  } else {
+    $('modal-opt-row').classList.add('hidden');
+  }
+  $('modal-pawpedia-link').href = `https://game.pawsociety.app/pawpedia/#${encodeURIComponent(it.name)}`;
+  $('modal-svg-link').href = it.img;
+  updateModalButton();
+  $('preview-modal').classList.add('open');
+}
+
+function updateModalButton() {
+  const isChecked = !!checkedMap[state.modalItemId];
+  $('modal-toggle-check').textContent = isChecked ? '✓ Đã kiểm kê (Bỏ tích)' : 'Đánh dấu đã kiểm kê';
+}
+
+function closeModal() {
+  $('preview-modal').classList.remove('open');
+  state.modalItemId = null;
+}
+
+// Event listeners
+$('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  btn.classList.add('active');
+  state.tab = btn.dataset.tab;
+  render();
+});
+
+$('search-input').addEventListener('input', (e) => {
+  state.search = e.target.value;
+  $('search-clear').style.display = state.search ? 'block' : 'none';
+  render();
+});
+$('search-clear').addEventListener('click', () => {
+  $('search-input').value = '';
+  state.search = '';
+  $('search-clear').style.display = 'none';
+  render();
+  $('search-input').focus();
+});
+
+$('filter-status').addEventListener('change', (e) => { state.status = e.target.value; render(); });
+$('filter-tm').addEventListener('change', (e) => { state.tm = e.target.value; render(); });
+$('sort-by').addEventListener('change', (e) => { state.sort = e.target.value; render(); });
+
+$('view-table').addEventListener('click', () => {
+  state.view = 'table';
+  $('view-table').classList.add('active');
+  $('view-grid').classList.remove('active');
+  render();
+});
+$('view-grid').addEventListener('click', () => {
+  state.view = 'grid';
+  $('view-grid').classList.add('active');
+  $('view-table').classList.remove('active');
+  render();
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target.matches('input.chk')) {
+    toggleItem(e.target.dataset.id, e.target.checked);
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-preview]');
+  if (target) openModal(target.dataset.preview);
+});
+
+$('modal-close').addEventListener('click', closeModal);
+$('preview-modal').addEventListener('click', (e) => {
+  if (e.target === $('preview-modal')) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+$('modal-toggle-check').addEventListener('click', () => {
+  if (!state.modalItemId) return;
+  toggleItem(state.modalItemId, !checkedMap[state.modalItemId]);
+  updateModalButton();
+});
+
+// Backup / Restore / Export CSV / Reset
+$('btn-export-json').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(checkedMap, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pawpedia_checklist_backup.json';
+  a.click();
+  showToast('Đã tải xuống file sao lưu tiến độ!');
+});
+
+$('btn-import-json').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && typeof parsed === 'object') {
+        checkedMap = parsed;
+        saveChecked();
+        updateKPIs();
+        render();
+        showToast('Đã khôi phục tiến độ kiểm kê!');
+      }
+    } catch (err) {
+      alert('File sao lưu không hợp lệ.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+$('btn-export-csv').addEventListener('click', () => {
+  const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [['Danh sách', 'STT', 'Tên vật phẩm', 'Khoảng ngày Time Machine', 'Nhãn ngoài thẻ', 'Ngày mở tối ưu', 'Đã kiểm kê', 'Link hình ảnh']];
+  for (const it of ITEMS) {
+    rows.push([it.catLabel, it.stt, it.name, it.tm, it.label, it.optimalDate, checkedMap[it.id] ? 'Đã có' : 'Chưa có', it.img]);
+  }
+  const csv = '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pawpedia_kiem_ke_tien_do.csv';
+  a.click();
+  showToast('Đã xuất file CSV kèm trạng thái kiểm kê!');
+});
+
+$('btn-reset').addEventListener('click', () => {
+  if (!confirm('Bạn có chắc muốn bỏ chọn toàn bộ các ô đã kiểm kê không?')) return;
+  checkedMap = {};
+  saveChecked();
+  updateKPIs();
+  render();
+  showToast('Đã đặt lại toàn bộ trạng thái kiểm kê.');
+});
+
+updateKPIs();
+render();
+</script>
+</body>
+</html>
